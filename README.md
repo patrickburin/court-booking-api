@@ -1,8 +1,8 @@
 # Court Booking API
 
-REST API for booking sports courts (sand, tennis and multi-sport courts for futsal and volleyball).
+Booking for sports courts (sand, tennis and multi-sport courts for futsal and volleyball).
 
-This is a study project for practicing unit and integration testing with **JUnit 5** and **Mockito**.
+This is a minimal study project with a few simple examples of unit tests with **JUnit 5** and **Mockito**.
 
 ## Tech stack
 
@@ -24,11 +24,17 @@ This is a study project for practicing unit and integration testing with **JUnit
 ./mvnw test
 ```
 
-## Roadmap
+The build uses JDK 21 through Maven Toolchains, so `~/.m2/toolchains.xml` must list a JDK 21.
 
-- [x] Project setup
-- [ ] Pure business rules with JUnit (pricing, booking duration, time conflicts)
-- [ ] `BookingService` with Mockito (court validation, notifications, cancellation fee with `Clock`)
-- [ ] Controllers, DTOs, error handling and `@WebMvcTest`
-- [ ] Docker: PostgreSQL with Compose, Testcontainers and Dockerfile
-- [ ] GitHub Actions and JaCoCo coverage
+## Tests
+
+**Plain JUnit** (business rules, no Spring, no mocks)
+
+- `PricingPolicyTest`: normal price, peak hour and weekend surcharge, hour-by-hour pricing
+- `OpeningHoursTest`: weekday and weekend opening hours
+- `BookingTest`: time slot conflicts
+
+**Mockito** (services with mocked dependencies)
+
+- `CourtServiceTest`: find, not found, deactivate
+- `BookingServiceTest`: valid booking is saved and notified; inactive court and taken slot are rejected

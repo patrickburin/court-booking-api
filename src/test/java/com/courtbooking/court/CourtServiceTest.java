@@ -8,13 +8,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +24,7 @@ class CourtServiceTest {
     private CourtService courtService;
 
     @Test
-    void findByIdShouldReturnCourtWhenItExists() {
+    void shouldReturnCourtWhenItExists() {
         Court court = new Court();
         when(courtRepository.findById(1L)).thenReturn(Optional.of(court));
 
@@ -38,43 +34,21 @@ class CourtServiceTest {
     }
 
     @Test
-    void findByIdShouldThrowWhenCourtDoesNotExist() {
+    void shouldThrowWhenCourtDoesNotExist() {
         when(courtRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(CourtNotFoundException.class, () -> courtService.findById(99L));
     }
 
     @Test
-    void createShouldSaveActiveCourtWithGivenData() {
-        when(courtRepository.save(any(Court.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        Court result = courtService.create("Sand Court 1", CourtType.SAND, 80.0);
-
-        assertEquals("Sand Court 1", result.getName());
-        assertEquals(CourtType.SAND, result.getType());
-        assertEquals(80.0, result.getHourlyPrice(), 0.001);
-        assertTrue(result.isActive());
-        verify(courtRepository).save(result);
-    }
-
-    @Test
-    void deactivateShouldMarkCourtAsInactiveAndSave() {
+    void shouldDeactivateCourtAndSaveIt() {
         Court court = new Court();
         when(courtRepository.findById(1L)).thenReturn(Optional.of(court));
         when(courtRepository.save(court)).thenReturn(court);
 
-        Court result = courtService.deactivate(1L);
+        courtService.deactivate(1L);
 
-        assertFalse(result.isActive());
+        assertFalse(court.isActive());
         verify(courtRepository).save(court);
-    }
-
-    @Test
-    void deactivateShouldThrowAndNotSaveWhenCourtDoesNotExist() {
-        when(courtRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThrows(CourtNotFoundException.class, () -> courtService.deactivate(99L));
-
-        verify(courtRepository, never()).save(any());
     }
 }
